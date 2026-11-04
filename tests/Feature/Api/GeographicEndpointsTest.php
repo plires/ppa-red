@@ -100,6 +100,40 @@ it('hides soft deleted localities', function () {
     $this->getJson('/api/localities?province_id='.$province->id)->assertJsonCount(2);
 });
 
+/*
+| Los selects muestran las opciones alfabéticamente, palabra por palabra, con
+| "Otro" siempre al final aunque se haya cargado antes que el resto.
+*/
+
+it('sorts provinces alphabetically with Otro last', function () {
+    foreach (['Salta', 'Otro', 'Buenos Aires', 'San Juan', 'Santa Fe'] as $name) {
+        Province::factory()->create(['name' => $name]);
+    }
+
+    expect($this->getJson('/api/provinces')->json('*.name'))
+        ->toBe(['Buenos Aires', 'Salta', 'San Juan', 'Santa Fe', 'Otro']);
+});
+
+it('sorts zones alphabetically with Otro last', function (string $endpoint) {
+    $province = Province::factory()->create();
+    foreach (['Interior - Norte', 'Otro', 'AMBA - Zona Sur', 'AMBA - Zona Norte'] as $name) {
+        Zone::factory()->forProvince($province)->create(['name' => $name]);
+    }
+
+    expect($this->getJson(sprintf($endpoint, $province->id))->json('*.name'))
+        ->toBe(['AMBA - Zona Norte', 'AMBA - Zona Sur', 'Interior - Norte', 'Otro']);
+})->with(['/api/zones?province_id=%d', '/api/get-zones/%d']);
+
+it('sorts localities alphabetically with Otro last', function () {
+    $zone = Zone::factory()->create();
+    foreach (['San Pedro', 'Otro', 'General Pueyrredon', 'General Paz', 'Azul'] as $name) {
+        Locality::factory()->inZone($zone)->create(['name' => $name]);
+    }
+
+    expect($this->getJson('/api/localities?zone_id='.$zone->id)->json('*.name'))
+        ->toBe(['Azul', 'General Paz', 'General Pueyrredon', 'San Pedro', 'Otro']);
+});
+
 it('serves the geographic endpoints without authentication', function (string $endpoint) {
     $this->getJson($endpoint)->assertOk();
 })->with(['/api/provinces', '/api/zones', '/api/localities']);

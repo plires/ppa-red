@@ -28,7 +28,7 @@ class ZoneController extends Controller
 
     public function create()
     {
-        $provinces = Province::all();
+        $provinces = Province::orderedByName()->get();
 
         return Inertia::render('Zones/Create', ['provinces' => $provinces]);
     }
@@ -47,7 +47,7 @@ class ZoneController extends Controller
 
     public function edit(Zone $zone)
     {
-        $provinces = Province::all();
+        $provinces = Province::orderedByName()->get();
 
         return Inertia::render('Zones/Edit', ['zone' => $zone, 'provinces' => $provinces]);
     }

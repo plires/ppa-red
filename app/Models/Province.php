@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OrdersByName;
 use Carbon\Carbon;
 use Database\Factories\ProvinceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ class Province extends Model
     /** @use HasFactory<ProvinceFactory> */
     use HasFactory;
 
+    use OrdersByName;
     use SoftDeletes;
 
     protected $fillable = ['name'];

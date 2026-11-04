@@ -13,7 +13,7 @@ class ProvinceController extends Controller
      */
     public function index()
     {
-        return response()->json(Province::all());
+        return response()->json(Province::orderedByName()->get());
     }
 
     /**

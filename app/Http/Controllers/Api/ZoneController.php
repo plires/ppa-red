@@ -19,7 +19,7 @@ class ZoneController extends Controller
         // Si se pasa province_id, filtrar por provincia; si no, devolver todas las zonas
         $zones = Zone::when($provinceId, function ($query) use ($provinceId) {
             return $query->where('province_id', $provinceId);
-        })->get();
+        })->orderedByName()->get();
 
         // Devolver la respuesta en formato JSON
         return response()->json($zones);
@@ -75,6 +75,6 @@ class ZoneController extends Controller
 
     public function getZonesByProvinceId($provinceId)
     {
-        return response()->json(Zone::where('province_id', $provinceId)->get());
+        return response()->json(Zone::where('province_id', $provinceId)->orderedByName()->get());
     }
 }

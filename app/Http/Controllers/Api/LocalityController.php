@@ -24,6 +24,7 @@ class LocalityController extends Controller
             ->when($zoneId, function ($query) use ($zoneId) {
                 return $query->where('zone_id', $zoneId);
             })
+            ->orderedByName()
             ->get();
 
         // Retornar la respuesta en formato JSON

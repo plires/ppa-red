@@ -28,7 +28,7 @@ class LocalityController extends Controller
 
     public function create()
     {
-        $provinces = Province::with('zones')->get();
+        $provinces = Province::orderedByName()->with(['zones' => fn ($query) => $query->orderedByName()])->get();
         $partners = User::where('role', 'partner')->get();
 
         return Inertia::render('Localities/Create', ['provinces' => $provinces, 'partners' => $partners]);
@@ -51,7 +51,7 @@ class LocalityController extends Controller
     public function edit(Locality $locality)
     {
         // Obtener todas las provincias
-        $provinces = Province::with('zones')->get(); // Cargamos las zonas para usarlas en el front
+        $provinces = Province::orderedByName()->with(['zones' => fn ($query) => $query->orderedByName()])->get(); // Cargamos las zonas para usarlas en el front
         $partners = User::where('role', 'partner')->get();
 
         return Inertia::render('Localities/Edit', [

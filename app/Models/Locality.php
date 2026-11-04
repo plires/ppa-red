@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OrdersByName;
 use Carbon\Carbon;
 use Database\Factories\LocalityFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ class Locality extends Model
     /** @use HasFactory<LocalityFactory> */
     use HasFactory;
 
+    use OrdersByName;
     use SoftDeletes;
 
     protected $fillable = ['name', 'zone_id', 'province_id', 'user_id'];
