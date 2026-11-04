@@ -14,6 +14,23 @@ const BENEFITS = [
   'Instaladores oficiales.',
 ]
 
+// Localities are partidos/departamentos (barrios in CABA), not towns
+function localityCopy(provinceName) {
+  if (provinceName === 'Ciudad Autónoma de Buenos Aires') {
+    return { placeholder: 'Seleccioná tu barrio', hint: null }
+  }
+  if (provinceName === 'Buenos Aires') {
+    return {
+      placeholder: 'Seleccioná tu partido',
+      hint: '¿Tu localidad no aparece? Elegí el partido al que pertenece (ej: Batán → General Pueyrredón).',
+    }
+  }
+  return {
+    placeholder: 'Seleccioná tu departamento',
+    hint: '¿Tu localidad no aparece? Elegí el departamento al que pertenece.',
+  }
+}
+
 function FormCard({
   data,
   setData,
@@ -28,6 +45,11 @@ function FormCard({
   handleZoneChange,
   onSubmit,
 }) {
+  const provinceName = provinces.find(
+    p => String(p.id) === String(data.province_id),
+  )?.name
+  const localityText = localityCopy(provinceName)
+
   return (
     <div className={styles.formCard}>
       <h2 className={styles.formTitle}>
@@ -128,7 +150,7 @@ function FormCard({
                     ? zones.length > 0 && !data.zone_id
                       ? 'Primero seleccioná una zona'
                       : 'Sin localidades disponibles'
-                    : 'Seleccioná una localidad'}
+                    : localityText.placeholder}
               </option>
               {localities.map(l => (
                 <option key={l.id} value={l.id}>
@@ -136,6 +158,9 @@ function FormCard({
                 </option>
               ))}
             </select>
+            {localityText.hint && localities.length > 0 && (
+              <p className={styles.hint}>{localityText.hint}</p>
+            )}
             {errors.locality_id && (
               <p className={styles.error}>{errors.locality_id}</p>
             )}
