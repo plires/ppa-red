@@ -248,6 +248,18 @@ it('resends the welcome email to a partner pending activation', function () {
     Queue::assertPushed(SendPartnerWelcomeEmail::class);
 });
 
+it('allows up to 20 welcome resends per minute and throttles the 21st', function () {
+    $partner = User::factory()->partner()->pendingActivation()->create();
+
+    for ($i = 0; $i < 20; $i++) {
+        $this->post(route('partners.resend_welcome', $partner))->assertSessionHas('success');
+    }
+
+    $this->post(route('partners.resend_welcome', $partner))->assertStatus(429);
+
+    Queue::assertPushed(SendPartnerWelcomeEmail::class, 20);
+});
+
 it('refuses to resend the welcome email to an already activated partner', function () {
     $partner = partner();
 
