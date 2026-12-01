@@ -176,6 +176,14 @@
       "sessions": 2,
       "memories": 4,
       "prompts": 0
+    },
+    {
+      "id": "c180a4ee",
+      "created_by": "pablo",
+      "created_at": "2026-12-01T17:47:59.662658Z",
+      "sessions": 1,
+      "memories": 2,
+      "prompts": 0
     }
   ]
 }
