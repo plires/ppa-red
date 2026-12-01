@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PartnerActivationController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\VerifyEmailController;
@@ -28,6 +29,16 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    // Partner welcome link: signed (tamper-proof) and identical across resends.
+    // Expiry and single use are enforced in the controller via welcome_expires_at.
+    Route::get('activate/{user}', [PartnerActivationController::class, 'show'])
+        ->middleware(['signed', 'throttle:20,1'])
+        ->name('partner.activation.show');
+
+    Route::post('activate/{user}', [PartnerActivationController::class, 'store'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('partner.activation.store');
 });
 
 Route::middleware('auth')->group(function () {

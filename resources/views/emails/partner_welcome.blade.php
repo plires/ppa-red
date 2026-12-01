@@ -43,7 +43,7 @@
         </tr>
     </table>
     <p style="margin:16px 0 0; font-family:Arial, Helvetica, sans-serif; font-size:12px; color:#9CA3AF; text-align:center; line-height:1.6;">
-        Este enlace es personal y expira en 60 minutos por seguridad.
+        Este enlace es personal y expira en 48 horas por seguridad.
     </p>
 
     {{-- Enlace alternativo para copiar y pegar --}}

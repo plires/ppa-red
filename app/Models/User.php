@@ -64,6 +64,18 @@ class User extends Authenticatable
         return $this->activated_at !== null;
     }
 
+    /**
+     * The welcome link stays usable while the partner is pending activation and
+     * the window opened by the last (re)send has not closed yet.
+     */
+    public function hasValidWelcomeLink(): bool
+    {
+        return $this->role === self::PARTNER_USER
+            && ! $this->isActivated()
+            && $this->welcome_expires_at !== null
+            && $this->welcome_expires_at->isFuture();
+    }
+
     public static function generateVerificationToken()
     {
         return Str::random(40);
@@ -100,6 +112,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'activated_at' => 'datetime',
+            'welcome_expires_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
