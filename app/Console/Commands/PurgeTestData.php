@@ -15,7 +15,8 @@ class PurgeTestData extends Command
      * @var string
      */
     protected $signature = 'app:purge-test-data
-                            {--force : Skip the confirmation prompt}';
+                            {--force : Skip the confirmation prompt}
+                            {--keep-partners : Keep partner users, their sessions and tokens, and their locality assignments}';
 
     /**
      * The console command description.
@@ -58,15 +59,23 @@ class PurgeTestData extends Command
      */
     protected function countPending(): array
     {
-        return [
+        $counts = [
             'form_submission_notifications' => DB::table('form_submission_notifications')->count(),
             'form_responses' => DB::table('form_responses')->count(),
             'form_submissions' => DB::table('form_submissions')->count(),
-            'localities (detached, kept)' => DB::table('localities')->whereIn('user_id', $this->partnerIds())->count(),
-            'sessions' => $this->partnerSessions()->count(),
-            'password_reset_tokens' => $this->partnerResetTokens()->count(),
-            'personal_access_tokens' => $this->partnerAccessTokens()->count(),
-            'users (partners)' => $this->partners()->count(),
+        ];
+
+        if (! $this->keepsPartners()) {
+            $counts += [
+                'localities (detached, kept)' => DB::table('localities')->whereIn('user_id', $this->partnerIds())->count(),
+                'sessions' => $this->partnerSessions()->count(),
+                'password_reset_tokens' => $this->partnerResetTokens()->count(),
+                'personal_access_tokens' => $this->partnerAccessTokens()->count(),
+                'users (partners)' => $this->partners()->count(),
+            ];
+        }
+
+        return $counts + [
             'jobs' => DB::table('jobs')->count(),
             'failed_jobs' => DB::table('failed_jobs')->count(),
         ];
@@ -77,22 +86,35 @@ class PurgeTestData extends Command
      */
     protected function purge(): array
     {
-        return [
+        $purged = [
             // Notifications have no cascade on form_submission_id, so they go first
             'form_submission_notifications' => DB::table('form_submission_notifications')->delete(),
             'form_responses' => DB::table('form_responses')->delete(),
             'form_submissions' => DB::table('form_submissions')->delete(),
-            // localities.user_id cascades on delete: detach before removing partners
-            'localities (detached, kept)' => DB::table('localities')
-                ->whereIn('user_id', $this->partnerIds())
-                ->update(['user_id' => null]),
-            'sessions' => $this->partnerSessions()->delete(),
-            'password_reset_tokens' => $this->partnerResetTokens()->delete(),
-            'personal_access_tokens' => $this->partnerAccessTokens()->delete(),
-            'users (partners)' => $this->partners()->delete(),
+        ];
+
+        if (! $this->keepsPartners()) {
+            $purged += [
+                // localities.user_id cascades on delete: detach before removing partners
+                'localities (detached, kept)' => DB::table('localities')
+                    ->whereIn('user_id', $this->partnerIds())
+                    ->update(['user_id' => null]),
+                'sessions' => $this->partnerSessions()->delete(),
+                'password_reset_tokens' => $this->partnerResetTokens()->delete(),
+                'personal_access_tokens' => $this->partnerAccessTokens()->delete(),
+                'users (partners)' => $this->partners()->delete(),
+            ];
+        }
+
+        return $purged + [
             'jobs' => DB::table('jobs')->delete(),
             'failed_jobs' => DB::table('failed_jobs')->delete(),
         ];
+    }
+
+    protected function keepsPartners(): bool
+    {
+        return (bool) $this->option('keep-partners');
     }
 
     protected function partners(): Builder

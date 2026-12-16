@@ -204,6 +204,48 @@ class PurgeTestDataCommandTest extends TestCase
     }
 
     /** @test */
+    public function it_keeps_partners_and_their_localities_with_keep_partners()
+    {
+        $records = $this->seedTestData();
+
+        $this->artisan('app:purge-test-data', ['--force' => true, '--keep-partners' => true])
+            ->assertSuccessful();
+
+        $this->assertDatabaseMissing('form_submissions', ['id' => $records['submission']->id]);
+        $this->assertDatabaseMissing('form_submissions', ['id' => $records['trashedSubmission']->id]);
+        $this->assertDatabaseMissing('form_responses', ['id' => $records['response']->id]);
+        $this->assertDatabaseMissing('form_responses', ['id' => $records['trashedResponse']->id]);
+        $this->assertDatabaseCount('form_submission_notifications', 0);
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+
+        $this->assertDatabaseHas('users', ['id' => $this->partner->id]);
+        $this->assertNotNull(User::withTrashed()->find($this->trashedPartner->id));
+        $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
+        $this->assertDatabaseHas('localities', ['id' => $this->locality->id, 'user_id' => $this->partner->id]);
+        $this->assertDatabaseHas('localities', ['id' => $this->trashedLocality->id, 'user_id' => $this->trashedPartner->id]);
+        $this->assertDatabaseCount('sessions', 3);
+        $this->assertDatabaseCount('password_reset_tokens', 2);
+        $this->assertDatabaseCount('personal_access_tokens', 2);
+
+        $this->assertDatabaseHas('form_submission_statuses', ['id' => $this->status->id]);
+        $this->assertDatabaseHas('transactional_emails', ['id' => $this->email->id]);
+        $this->assertDatabaseHas('provinces', ['id' => $this->province->id]);
+        $this->assertDatabaseHas('zones', ['id' => $this->zone->id]);
+    }
+
+    /** @test */
+    public function it_has_nothing_to_purge_with_keep_partners_when_only_partners_remain()
+    {
+        $this->artisan('app:purge-test-data', ['--keep-partners' => true])
+            ->expectsOutputToContain('Nothing to purge')
+            ->assertSuccessful();
+
+        $this->assertDatabaseHas('users', ['id' => $this->partner->id]);
+        $this->assertDatabaseHas('localities', ['id' => $this->locality->id, 'user_id' => $this->partner->id]);
+    }
+
+    /** @test */
     public function it_succeeds_on_an_already_clean_database()
     {
         $this->artisan('app:purge-test-data', ['--force' => true])->assertSuccessful();

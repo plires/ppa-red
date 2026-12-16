@@ -77,3 +77,7 @@ Keeps:
 Back up production (`mysqldump`), put the site in maintenance mode
 (`php artisan down`), run `php artisan app:purge-test-data`, then
 `php artisan up`.
+
+Once real partners are loaded, use `php artisan app:purge-test-data --keep-partners`:
+it deletes form submissions, responses, notifications and queue leftovers, and
+keeps every user, partner session and token, and the locality assignments.
